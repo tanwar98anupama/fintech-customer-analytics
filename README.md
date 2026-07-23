@@ -69,11 +69,82 @@ jupyter notebook fintech_customer_analytics.ipynb
 ##  Project Structure
 ```
 fintech-customer-analytics/
-│
+├── CLAUDE.md                                   # Project rules for AI-assisted development
+├── pyproject.toml                              # viz_library packaging config
 ├── fintech_customer_analytics_updated.ipynb    # Main analysis notebook
-└── README.md                                   # Project documentation
-└── other_files                                 #project visualizations 
+├── README.md                                   # Project documentation
+├── *.png                                       # Project visualizations
+├── src/viz_library/                             # Reusable matplotlib plotting package
+│   ├── __init__.py
+│   ├── standards.py                             # Visualization standards + use_style()
+│   └── plots.py                                 # line_plot, bar_plot, scatter_plot, histogram
+├── tests/                                       # pytest test suite for viz_library
+└── examples/basic_usage.py                      # viz_library usage example
 ```
+
+##  `viz_library` — Reusable Visualization Package
+
+`viz_library` is a small, self-contained matplotlib package (`src/viz_library/`, capped at 200 lines of source)
+that provides consistent, reusable plotting functions and visual standards for this project's charts.
+
+### Installation (editable)
+```bash
+python -m pip install -e ".[dev]"
+```
+
+### Dependencies
+Runtime: `matplotlib`, `pandas`, `numpy` (Python >= 3.9). Dev/test: `pytest`.
+
+### Quick start
+```python
+from viz_library import line_plot, bar_plot, scatter_plot, histogram, use_style
+
+months = [1, 2, 3, 4]
+revenue = [1000, 1200, 1150, 1400]
+
+# Each function creates its own figure/Axes if ax is not supplied, and returns the Axes.
+ax = line_plot(months, revenue, title="Monthly Revenue", xlabel="Month", ylabel="USD")
+
+segments = ["Champions", "At-Risk", "New", "Lost"]
+counts = [420, 180, 260, 140]
+ax = bar_plot(segments, counts, title="Customer Segments", xlabel="Segment", ylabel="Customers")
+
+ax = scatter_plot(months, revenue, title="Tenure vs. Spend")
+
+data = [10, 12, 9, 15, 20, 18, 11, 14]
+ax = histogram(data, bins=5, title="CLV Distribution")
+
+# Apply package-wide visual standards explicitly around any matplotlib code:
+with use_style():
+    ...
+```
+
+### Supplying an existing Axes
+Every public function accepts `ax=None` by default (creating a new figure/Axes), or an existing
+`matplotlib.axes.Axes` to draw into and return unchanged — useful for building subplot grids:
+```python
+import matplotlib.pyplot as plt
+fig, axes = plt.subplots(1, 2)
+line_plot(months, revenue, ax=axes[0])
+bar_plot(segments, counts, ax=axes[1])
+```
+
+### Visualization standards
+`viz_library.standards.STANDARDS` defines sensible defaults (figure size, DPI, title/axis/tick font
+sizes, line width, marker size, grid visibility/transparency, color palette, and tight-layout
+behavior). Importing the package never mutates global matplotlib `rcParams`; call
+`use_style()` (a context manager) to apply the standards explicitly and have them revert on exit.
+
+### Run tests
+```bash
+pytest -q
+```
+
+### Run the example
+```bash
+python examples/basic_usage.py
+```
+Generated figures are written to `examples/generated-output/`, which is excluded from Git.
 
 ##  Key Learnings
 
